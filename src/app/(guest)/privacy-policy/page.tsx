@@ -4,7 +4,7 @@ export const metadata: Metadata = {
   title: "Chính sách bảo mật và dữ liệu cá nhân",
   description:
     "Thông tin về dữ liệu Diễm Hương Flowers thu thập, mục đích sử dụng, thời gian lưu giữ và cách gửi yêu cầu về quyền riêng tư.",
-  alternates: { canonical: "/chinh-sach-bao-mat" },
+  alternates: { canonical: "/privacy-policy" },
 };
 
 const sections = [

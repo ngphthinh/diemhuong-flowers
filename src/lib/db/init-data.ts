@@ -3,6 +3,7 @@ import { Admin } from "@/features/admins/model";
 import { adminSeedSchema } from "@/features/admins/schema";
 import { Category } from "@/features/categories/model";
 import { ContactRequest } from "@/features/contact-requests/model";
+import { foldVi } from "@/lib/utils";
 import { Counter } from "@/features/counters/model";
 import { Product } from "@/features/products/model";
 import { generateProductCode } from "@/features/products/repository";
@@ -379,10 +380,14 @@ async function seedContacts(): Promise<InitDataResult["contacts"]> {
   const now = Date.now();
   const docs = CONTACT_SEED.map((c) => ({
     customerName: c.customerName,
+    customerNameSearch: foldVi(c.customerName),
     phone: c.phone,
+    phoneSearch: c.phone.replace(/\D/g, ""),
     email: c.email,
+    emailSearch: foldVi(c.email ?? ""),
     productId: c.product != null ? products[c.product]?._id : undefined,
     message: c.message,
+    messageSearch: foldVi(c.message),
     status: c.status,
     createdAt: new Date(now - c.ago),
   }));

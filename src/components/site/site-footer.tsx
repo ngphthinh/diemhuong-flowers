@@ -45,7 +45,7 @@ export async function SiteFooter() {
             <li>
               <Link
                 className="inline-block py-1 hover:text-rose-dark"
-                href="/chinh-sach-bao-mat">
+                href="/privacy-policy">
                 Chính sách bảo mật
               </Link>
             </li>

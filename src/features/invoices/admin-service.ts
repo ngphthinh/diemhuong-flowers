@@ -2,7 +2,7 @@ import "server-only";
 import { isValidObjectId } from "mongoose";
 import { connectDB } from "@/lib/db/mongoose";
 import { ConflictError } from "@/lib/errors";
-import { foldVi } from "@/lib/utils";
+import { escapeRegex, foldVi } from "@/lib/utils";
 import { Product } from "@/features/products/model";
 import type { AdminInvoiceDTO, AdminInvoiceList } from "./admin-types";
 import { Invoice, type IInvoice } from "./model";
@@ -108,24 +108,14 @@ export async function adminListInvoices(
   await connectDB();
   const filter: Record<string, unknown> = {};
 
-  // Tìm không phân biệt dấu theo mã / tên khách / SĐT: lọc ở server ứng dụng rồi mới phân trang (giống sản phẩm).
+  // Lọc trong MongoDB trước khi phân trang, chỉ chuyển các hóa đơn của trang hiện tại về ứng dụng.
   if (q.q) {
     const needle = foldVi(q.q);
-    const rows = await Invoice.find()
-      .select("code customerName customerPhone")
-      .lean();
-    filter._id = {
-      $in: rows
-        .filter(
-          (r) =>
-            foldVi(r.code).includes(needle) ||
-            foldVi(r.customerName).includes(needle) ||
-            (r.customerPhone ?? "")
-              .replace(/\s/g, "")
-              .includes(q.q!.replace(/\s/g, "")),
-        )
-        .map((r) => r._id),
-    };
+    filter.$or = [
+      { codeSearch: new RegExp(escapeRegex(needle)) },
+      { customerNameSearch: new RegExp(escapeRegex(needle)) },
+      { customerPhoneSearch: new RegExp(escapeRegex(q.q.replace(/\s/g, ""))) },
+    ];
   }
 
   const [docs, total] = await Promise.all([

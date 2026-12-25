@@ -3,7 +3,7 @@ import type { QueryFilter } from "mongoose";
 import { isValidObjectId } from "mongoose";
 import { connectDB } from "@/lib/db/mongoose";
 import { ConflictError, isDuplicateKeyError } from "@/lib/errors";
-import { foldVi, slugify } from "@/lib/utils";
+import { escapeRegex, foldVi, slugify } from "@/lib/utils";
 import { Category } from "@/features/categories/model";
 import { ContactRequest } from "@/features/contact-requests/model";
 import type { AdminProductDTO, AdminProductList } from "./admin-types";
@@ -72,13 +72,13 @@ export async function adminListProducts(q: AdminProductQuery): Promise<AdminProd
   if (maxPrice != null) priceExpr.push({ $lte: [effective, maxPrice] });
   if (priceExpr.length) filter.$expr = { $and: priceExpr };
 
-  // Tìm kiếm không phân biệt dấu: lọc ở server ứng dụng trên (name, code) rồi mới phân trang.
+  // Lọc ngay trong MongoDB để chỉ tải trang kết quả về ứng dụng.
   if (q.q) {
     const needle = foldVi(q.q);
-    const codeNeedle = q.q.toLowerCase();
-    const rows = await Product.find(filter).select("name code").lean();
-    const ids = rows.filter((p) => foldVi(p.name).includes(needle) || p.code.toLowerCase().includes(codeNeedle)).map((p) => p._id);
-    filter._id = { $in: ids };
+    filter.$or = [
+      { nameSearch: new RegExp(escapeRegex(needle)) },
+      { code: new RegExp(escapeRegex(q.q), "i") },
+    ];
   }
 
   const sort: Record<string, 1 | -1> =

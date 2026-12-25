@@ -23,7 +23,7 @@ cp .env.example .env.local     # rồi điền giá trị
 
 ## 4. Tạo index và seed Admin
 ```bash
-npm run db:indexes        # đồng bộ index lên MongoDB
+npm run db:indexes        # đồng bộ index và chuẩn bị trường tìm kiếm trong MongoDB
 ```
 Điền `ADMIN_EMAIL`, `ADMIN_PASSWORD` (>= 10 ký tự, có chữ hoa, chữ thường, số), `ADMIN_FULL_NAME` trong `.env.local`, rồi:
 ```bash

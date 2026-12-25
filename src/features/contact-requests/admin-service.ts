@@ -2,7 +2,7 @@ import "server-only";
 import type { QueryFilter } from "mongoose";
 import { isValidObjectId } from "mongoose";
 import { connectDB } from "@/lib/db/mongoose";
-import { foldVi } from "@/lib/utils";
+import { escapeRegex, foldVi } from "@/lib/utils";
 import { Product } from "@/features/products/model";
 import type { ContactStatus } from "./constants";
 import { ContactRequest, type IContactRequest } from "./model";
@@ -58,15 +58,12 @@ export async function adminListContacts(q: AdminContactQuery): Promise<AdminCont
   if (q.q) {
     const needle = foldVi(q.q);
     const digits = q.q.replace(/\D/g, "");
-    const rows = await ContactRequest.find(filter).select("customerName phone email message").lean();
-    const ids = rows
-      .filter((c) =>
-        foldVi(c.customerName).includes(needle) ||
-        (digits !== "" && c.phone.replace(/\D/g, "").includes(digits)) ||
-        foldVi(c.email ?? "").includes(needle) ||
-        foldVi(c.message).includes(needle))
-      .map((c) => c._id);
-    filter._id = { $in: ids };
+    filter.$or = [
+      { customerNameSearch: new RegExp(escapeRegex(needle)) },
+      ...(digits ? [{ phoneSearch: new RegExp(escapeRegex(digits)) }] : []),
+      { emailSearch: new RegExp(escapeRegex(needle)) },
+      { messageSearch: new RegExp(escapeRegex(needle)) },
+    ];
   }
 
   const skip = (q.page - 1) * q.pageSize;

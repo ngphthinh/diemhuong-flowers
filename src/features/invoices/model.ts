@@ -1,4 +1,5 @@
 import { Schema, model, models, type Model, type Types } from "mongoose";
+import { foldVi } from "@/lib/utils";
 import {
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
@@ -20,8 +21,11 @@ export interface IInvoiceItem {
 export interface IInvoice {
   _id: Types.ObjectId;
   code: string; // HD-000001
+  codeSearch?: string;
   customerName: string;
+  customerNameSearch?: string;
   customerPhone?: string;
+  customerPhoneSearch?: string;
   customerAddress?: string;
   note?: string;
   items: IInvoiceItem[];
@@ -58,8 +62,11 @@ const InvoiceSchema = new Schema<IInvoice>(
       uppercase: true,
       trim: true,
     },
+    codeSearch: { type: String, default: "", select: false },
     customerName: { type: String, required: true, trim: true },
+    customerNameSearch: { type: String, default: "", select: false },
     customerPhone: { type: String, trim: true },
+    customerPhoneSearch: { type: String, default: "", select: false },
     customerAddress: { type: String, trim: true },
     note: { type: String, trim: true },
     items: {
@@ -77,6 +84,12 @@ const InvoiceSchema = new Schema<IInvoice>(
   },
   { timestamps: true },
 );
+
+InvoiceSchema.pre("validate", function () {
+  this.codeSearch = foldVi(this.code ?? "");
+  this.customerNameSearch = foldVi(this.customerName ?? "");
+  this.customerPhoneSearch = (this.customerPhone ?? "").replace(/\s/g, "");
+});
 
 InvoiceSchema.index({ createdAt: -1 });
 InvoiceSchema.index({ customerPhone: 1 });

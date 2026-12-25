@@ -27,3 +27,8 @@ export function foldVi(input: string): string {
     .replace(/Đ/g, "d")
     .toLowerCase();
 }
+
+/** Escape user input before using it as a literal MongoDB regular expression. */
+export function escapeRegex(input: string): string {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}

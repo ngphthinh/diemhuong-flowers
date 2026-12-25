@@ -4,6 +4,7 @@ import { Invoice, type IInvoiceItem } from "../src/features/invoices/model";
 import { generateInvoiceCode } from "../src/features/invoices/repository";
 import { Product } from "../src/features/products/model";
 import { connectDB } from "../src/lib/db/mongoose";
+import { foldVi } from "../src/lib/utils";
 
 async function seedSampleInvoices() {
   if (process.env.NODE_ENV === "production") {
@@ -29,8 +30,11 @@ async function seedSampleInvoices() {
     const createdAt = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - index, 12, 5));
     return {
       code: "",
+      codeSearch: "",
       customerName: ["Nguyễn Thu Hà", "Trần Minh Khoa", "Lê Phương Anh", "Phạm Quốc Bảo"][index % 4],
+      customerNameSearch: "",
       customerPhone: `09012345${String(index).padStart(2, "0")}`,
+      customerPhoneSearch: "",
       customerAddress: "Địa chỉ mẫu",
       note: "Dữ liệu mẫu để xem báo cáo doanh thu",
       items: [{ productId: product._id, code: product.code, name: product.name, image: product.images[0], unitPrice, quantity, lineTotal: subtotal }] as IInvoiceItem[],
@@ -49,8 +53,11 @@ async function seedSampleInvoices() {
   const shortInvoiceDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 10, 5));
   samples.push({
     code: "",
+    codeSearch: "",
     customerName: "Khách đặt hoa riêng",
+    customerNameSearch: "",
     customerPhone: "0900000012",
+    customerPhoneSearch: "",
     customerAddress: "Địa chỉ mẫu",
     note: "Hóa đơn mẫu ngắn gọn",
     items: [{ code: "SP-TN", name: "Bó hoa đặt riêng", unitPrice: 720000, quantity: 1, lineTotal: 720000 }],
@@ -65,7 +72,12 @@ async function seedSampleInvoices() {
     updatedAt: shortInvoiceDate,
   });
 
-  for (const sample of samples) sample.code = await generateInvoiceCode();
+  for (const sample of samples) {
+    sample.code = await generateInvoiceCode();
+    sample.codeSearch = foldVi(sample.code);
+    sample.customerNameSearch = foldVi(sample.customerName);
+    sample.customerPhoneSearch = (sample.customerPhone ?? "").replace(/\s/g, "");
+  }
   await Invoice.insertMany(samples);
   console.log(`Added ${samples.length} sample invoices across the last 12 months.`);
 }

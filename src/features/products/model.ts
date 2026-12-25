@@ -1,4 +1,5 @@
 import { Schema, model, models, type Model, type Types } from "mongoose";
+import { foldVi } from "@/lib/utils";
 
 import { AVAILABILITY, type Availability } from "./constants";
 
@@ -9,6 +10,7 @@ export interface IProduct {
   /** Mã sản phẩm hiển thị (vd HOA-000123). Bổ sung so với spec để phục vụ import/export và chống trùng. */
   code: string;
   name: string;
+  nameSearch?: string;
   slug: string;
   description: string;
   price: number;
@@ -28,6 +30,7 @@ const ProductSchema = new Schema<IProduct>(
   {
     code: { type: String, required: true, unique: true, uppercase: true, trim: true },
     name: { type: String, required: true, trim: true },
+    nameSearch: { type: String, default: "", select: false },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     description: { type: String, required: true },
     price: { type: Number, required: true, min: 1 },
@@ -45,6 +48,7 @@ const ProductSchema = new Schema<IProduct>(
 
 // Ràng buộc giá khuyến mãi <= giá gốc (validate ở tầng Zod + model)
 ProductSchema.pre("validate", function () {
+  this.nameSearch = foldVi(this.name ?? "");
   if (this.salePrice != null && this.salePrice > this.price) {
     this.invalidate("salePrice", "salePrice must not exceed price");
   }
