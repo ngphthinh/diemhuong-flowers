@@ -36,7 +36,7 @@ const searchFields: Array<{ collection: string; fields: SearchField[] }> = [
 
 /** Backfill normalized search values for documents created before these fields existed. */
 export async function backfillSearchFields() {
-  const db = Product.db.connection.db;
+  const db = Product.db.db;
   if (!db) throw new Error("MongoDB connection is not ready");
 
   const batchSize = 500;
