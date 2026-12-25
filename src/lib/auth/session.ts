@@ -1,5 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { Admin } from "@/features/admins/model";
+import { connectDB } from "@/lib/db/mongoose";
 import { SESSION_COOKIE, signSession, verifySession, type SessionPayload } from "./token";
 
 const SHORT_TTL = 60 * 60 * 12; // 12 giờ (cookie phiên — mất khi đóng trình duyệt)
@@ -22,5 +24,18 @@ export async function destroySession(): Promise<void> {
 }
 
 export async function getSession(): Promise<SessionPayload | null> {
-  return verifySession((await cookies()).get(SESSION_COOKIE)?.value);
+  const session = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
+  if (!session || session.role === "ADMIN") return session;
+  await connectDB();
+  const employee = await Admin.findById(session.sub).select("role permissions fullName email").lean();
+  if (!employee || employee.role !== "EMPLOYEE") return null;
+  return {
+    ...session,
+    email: employee.email,
+    fullName: employee.fullName,
+    permissions: {
+      canCreateInvoice: employee.permissions?.canCreateInvoice ?? false,
+      canAddProduct: employee.permissions?.canAddProduct ?? false,
+    },
+  };
 }

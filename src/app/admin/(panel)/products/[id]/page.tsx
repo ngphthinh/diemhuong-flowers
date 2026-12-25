@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { adminGetProduct } from "@/features/products/admin-service";
 import { isObjectId } from "@/lib/api";
 import { discountPercent, formatVND } from "@/lib/format";
+import { requireAdminPage } from "@/lib/auth/guard";
 
 export const metadata: Metadata = { title: "Chi tiết sản phẩm" };
 
@@ -24,6 +25,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 }
 
 async function Content({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   await connection();
   const { id } = await params;
   const p = isObjectId(id) ? await adminGetProduct(id) : null;

@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { adminListCategories } from "@/features/categories/admin-service";
 import { adminListProducts } from "@/features/products/admin-service";
 import { adminProductQuerySchema } from "@/features/products/schema";
+import { requireAdminPage } from "@/lib/auth/guard";
 
 export const metadata: Metadata = { title: "Sản phẩm" };
 
@@ -37,6 +38,7 @@ export default function AdminProductsPage({ searchParams }: { searchParams: SP }
 }
 
 async function List({ searchParams }: { searchParams: SP }) {
+  await requireAdminPage();
   await connection();
   const raw = await searchParams;
   const flat = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));

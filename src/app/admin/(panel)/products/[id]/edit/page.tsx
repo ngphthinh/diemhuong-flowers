@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { adminListCategories } from "@/features/categories/admin-service";
 import { adminGetProduct, adminListProducts } from "@/features/products/admin-service";
 import { isObjectId } from "@/lib/api";
+import { requireAdminPage } from "@/lib/auth/guard";
 
 export const metadata: Metadata = { title: "Sửa sản phẩm" };
 
@@ -20,6 +21,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 }
 
 async function Content({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   await connection();
   const { id } = await params;
   const product = isObjectId(id) ? await adminGetProduct(id) : null;

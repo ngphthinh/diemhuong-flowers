@@ -23,11 +23,12 @@ interface Props {
   categories: { id: string; name: string; isActive: boolean }[];
   flowerSuggestions: string[];
   occasionSuggestions: string[];
+  returnHref?: string;
 }
 
 const optionalNumber = (v: unknown) => (v === "" || v == null || Number.isNaN(Number(v)) ? undefined : Number(v));
 
-export function ProductForm({ product, categories, flowerSuggestions, occasionSuggestions }: Props) {
+export function ProductForm({ product, categories, flowerSuggestions, occasionSuggestions, returnHref = "/admin/products" }: Props) {
   const router = useRouter();
   const editing = !!product;
   const { register, control, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<FormValues, unknown, ProductInput>({
@@ -51,7 +52,7 @@ export function ProductForm({ product, categories, flowerSuggestions, occasionSu
     const r = await apiRequest<AdminProductDTO>(editing ? `/api/admin/products/${product!.id}` : "/api/admin/products", editing ? "PUT" : "POST", values);
     if (r.ok) {
       toast.success(editing ? "Đã cập nhật sản phẩm" : "Đã thêm sản phẩm");
-      router.push("/admin/products");
+      router.push(returnHref);
       router.refresh();
       return;
     }
@@ -148,7 +149,7 @@ export function ProductForm({ product, categories, flowerSuggestions, occasionSu
           <Button type="submit" className="flex-1" size="lg" disabled={isSubmitting}>
             {isSubmitting ? <Loader2 className="animate-spin" /> : <Save />} {editing ? "Lưu thay đổi" : "Thêm sản phẩm"}
           </Button>
-          <Link href="/admin/products" className="inline-flex h-12 items-center rounded-full px-5 text-sm hover:bg-rose-soft">Hủy</Link>
+          <Link href={returnHref} className="inline-flex h-12 items-center rounded-full px-5 text-sm hover:bg-rose-soft">Hủy</Link>
         </div>
       </aside>
     </form>

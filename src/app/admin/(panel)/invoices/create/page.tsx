@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { InvoiceForm } from "@/components/admin/invoice-form";
 import { PageHeader } from "@/components/admin/ui";
+import { requireAdminPage } from "@/lib/auth/guard";
 
 export const metadata: Metadata = { title: "Tạo hóa đơn" };
 
-export default function CreateInvoicePage() {
+export default async function CreateInvoicePage() {
+  await requireAdminPage("canCreateInvoice");
   return (
     <>
       <PageHeader

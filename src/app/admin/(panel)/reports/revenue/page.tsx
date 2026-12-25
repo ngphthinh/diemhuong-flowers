@@ -13,6 +13,7 @@ import { PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL } from "@/features/invoices/
 import { revenueReportQuerySchema } from "@/features/invoices/revenue-schema";
 import { getRevenueReport } from "@/features/invoices/revenue-service";
 import { formatVND } from "@/lib/format";
+import { requireAdminPage } from "@/lib/auth/guard";
 
 export const metadata: Metadata = { title: "Báo cáo doanh thu" };
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -22,6 +23,7 @@ export default function RevenueReportPage({ searchParams }: { searchParams: SP }
 }
 
 async function Report({ searchParams }: { searchParams: SP }) {
+  await requireAdminPage();
   await connection();
   const raw = await searchParams;
   const flat = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value]));

@@ -9,7 +9,7 @@ export function GET(req: NextRequest) {
     const parsed = adminProductQuerySchema.safeParse(Object.fromEntries(req.nextUrl.searchParams));
     if (!parsed.success) return jsonError("Tham số không hợp lệ", 400, { fields: zodFieldErrors(parsed.error) });
     return NextResponse.json({ ok: true, data: await adminListProducts(parsed.data) });
-  });
+  }, ["canCreateInvoice", "canAddProduct"]);
 }
 
 export function POST(req: NextRequest) {
@@ -19,5 +19,5 @@ export function POST(req: NextRequest) {
     const parsed = productInputSchema.safeParse(body.data);
     if (!parsed.success) return jsonError("Dữ liệu không hợp lệ", 400, { fields: zodFieldErrors(parsed.error) });
     return NextResponse.json({ ok: true, data: await adminCreateProduct(parsed.data) }, { status: 201 });
-  });
+  }, "canAddProduct");
 }

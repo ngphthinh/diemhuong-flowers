@@ -17,6 +17,7 @@ import {
 import { adminGetSettings } from "@/features/store-settings/admin-service";
 import { isObjectId } from "@/lib/api";
 import { formatVND } from "@/lib/format";
+import { requireAdminPage } from "@/lib/auth/guard";
 
 export const metadata: Metadata = { title: "Chi tiết hóa đơn" };
 
@@ -33,6 +34,7 @@ export default function InvoiceDetailPage({
 }
 
 async function Content({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage("canCreateInvoice");
   await connection();
   const { id } = await params;
   const [inv, store] = await Promise.all([

@@ -10,6 +10,7 @@ const serverSchema = z.object({
   MONGODB_DB: z.string().min(1).default("flower_shop"),
   AUTH_SECRET: z.string().min(16, "AUTH_SECRET must be at least 16 chars").optional(),
   AUTH_URL: z.string().url().optional(),
+  AUDIT_LOG_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),

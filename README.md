@@ -2,7 +2,7 @@
 
 Website giới thiệu và kinh doanh hoa kỷ niệm. Hai vai trò: **ADMIN** (quản trị) và **GUEST** (khách, không cần đăng nhập, liên hệ để đặt hoa).
 
-**Stack:** Next.js (App Router) · React · TypeScript strict · Tailwind CSS v4 · shadcn/ui · MongoDB Atlas + Mongoose · Zod · Auth.js · SheetJS · Cloudinary.
+**Stack:** Next.js (App Router) · React · TypeScript strict · Tailwind CSS v4 · MongoDB Atlas + Mongoose · Zod · JWT session auth · custom XLSX import/export · Cloudinary (optional).
 
 > Trạng thái: **Phase 1 – Foundation** và **Phase 2 – Guest Website** hoàn thành. Xem `HANDOVER-PHASE-1.md`, `HANDOVER-PHASE-2.md`.
 
@@ -34,9 +34,10 @@ Mật khẩu được hash bằng bcrypt (cost 12). Sau khi seed xong, bạn có
 
 ## 4b. Dữ liệu mẫu để xem giao diện (chỉ dev)
 ```bash
-npm run seed:dev -- --yes
+npm run db:init
+npm run seed:sample-invoices
 ```
-Tạo 4 danh mục, 14 sản phẩm mẫu (ảnh placeholder) và cấu hình cửa hàng mẫu nếu chưa có. Script từ chối chạy khi `NODE_ENV=production`. **Không dùng cho database production** — hãy nhập dữ liệu thật qua Admin/Excel (Phase 3–4).
+`db:init` tạo danh mục, sản phẩm, cấu hình cửa hàng và yêu cầu liên hệ mẫu cho collection còn trống. `seed:sample-invoices` thêm hóa đơn mẫu nếu database chưa có hóa đơn. Cả hai chỉ dành cho development; **không dùng cho database production** — hãy nhập dữ liệu thật qua Admin/Excel.
 
 ## 5. Chạy dự án
 ```bash
@@ -97,6 +98,7 @@ npm run dev
   - Chạy thủ công: `npm run db:init`. Tắt hẳn: `INIT_DATA=off`.
 - Upload ảnh: có Cloudinary env thì lên Cloudinary; không thì (chỉ dev) lưu vào `public/uploads/`.
 - Production: bắt buộc `AUTH_SECRET`, `MONGODB_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+- Nhật ký thao tác tự hết hạn sau 30 ngày; đổi `AUDIT_LOG_RETENTION_DAYS` trong `.env.local` để cấu hình (tối thiểu 1 ngày, tối đa 3650 ngày).
 
 ## Phase 4 — Excel (mẫu · preview · validate · import · export)
 - Trang `/admin/products`: **Tải Excel mẫu**, **Nhập Excel** (`/admin/products/import`), **Export Excel** (toàn bộ / theo bộ lọc / dòng đã chọn).

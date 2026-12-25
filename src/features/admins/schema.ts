@@ -17,3 +17,14 @@ export const adminSeedSchema = z.object({
     .regex(/[0-9]/, "Cần chữ số"),
   fullName: z.string().trim().min(2),
 });
+
+export const employeeCreateSchema = adminSeedSchema.extend({
+  canCreateInvoice: z.boolean().default(false),
+  canAddProduct: z.boolean().default(false),
+});
+export type EmployeeCreateInput = z.infer<typeof employeeCreateSchema>;
+
+export const employeePermissionsSchema = z.object({
+  canCreateInvoice: z.boolean(),
+  canAddProduct: z.boolean(),
+});

@@ -9,7 +9,7 @@ export function GET(req: NextRequest) {
     const parsed = adminInvoiceQuerySchema.safeParse(Object.fromEntries(req.nextUrl.searchParams));
     if (!parsed.success) return jsonError("Tham số không hợp lệ", 400, { fields: zodFieldErrors(parsed.error) });
     return NextResponse.json({ ok: true, data: await adminListInvoices(parsed.data) });
-  });
+  }, "canCreateInvoice");
 }
 
 export function POST(req: NextRequest) {
@@ -19,5 +19,5 @@ export function POST(req: NextRequest) {
     const parsed = invoiceInputSchema.safeParse(body.data);
     if (!parsed.success) return jsonError("Dữ liệu không hợp lệ", 400, { fields: zodFieldErrors(parsed.error) });
     return NextResponse.json({ ok: true, data: await adminCreateInvoice(parsed.data, session.email) }, { status: 201 });
-  });
+  }, "canCreateInvoice");
 }

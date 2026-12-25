@@ -7,6 +7,7 @@ import { Pagination } from "@/components/products/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminListContacts } from "@/features/contact-requests/admin-service";
 import { adminContactQuerySchema } from "@/features/contact-requests/schema";
+import { requireAdminPage } from "@/lib/auth/guard";
 
 export const metadata: Metadata = { title: "Yêu cầu liên hệ" };
 
@@ -24,6 +25,7 @@ export default function ContactsPage({ searchParams }: { searchParams: SP }) {
 }
 
 async function Content({ searchParams }: { searchParams: SP }) {
+  await requireAdminPage();
   await connection();
   const raw = await searchParams;
   const flat = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));

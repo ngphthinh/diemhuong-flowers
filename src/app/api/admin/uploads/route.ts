@@ -23,5 +23,5 @@ export function POST(req: NextRequest) {
       if (err instanceof UploadError) return jsonError(err.message, err.status);
       throw err;
     }
-  });
+  }, "canAddProduct");
 }

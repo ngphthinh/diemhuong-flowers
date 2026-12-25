@@ -16,6 +16,7 @@ import {
 } from "@/features/invoices/constants";
 import { adminInvoiceQuerySchema } from "@/features/invoices/schema";
 import { formatVND } from "@/lib/format";
+import { requireAdminPage } from "@/lib/auth/guard";
 
 export const metadata: Metadata = { title: "Hóa đơn" };
 
@@ -41,6 +42,7 @@ export default function InvoicesPage({ searchParams }: { searchParams: SP }) {
 }
 
 async function List({ searchParams }: { searchParams: SP }) {
+  await requireAdminPage("canCreateInvoice");
   await connection();
   const raw = await searchParams;
   const flat = Object.fromEntries(

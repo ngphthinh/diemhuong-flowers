@@ -6,11 +6,24 @@ import { Card, ContactStatusBadge, PageHeader, Thumb, formatDateTime } from "@/c
 import { buttonVariants } from "@/components/ui/button";
 import { getDashboardStats } from "@/features/dashboard/service";
 import { formatVND } from "@/lib/format";
+import { getSession } from "@/lib/auth/session";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
   await connection();
+  const session = await getSession();
+  if (!session) redirect("/admin/login");
+  if (session.role === "EMPLOYEE") {
+    return <>
+      <PageHeader title={`Xin chào, ${session.fullName}`} description="Chọn thao tác bạn được cấp quyền." />
+      <div className="flex flex-wrap gap-3">
+        {session.permissions.canCreateInvoice && <Link href="/admin/invoices/create" className={buttonVariants()}>Tạo hóa đơn</Link>}
+        {session.permissions.canAddProduct && <Link href="/admin/products/create" className={buttonVariants({ variant: "outline" })}>Thêm sản phẩm</Link>}
+      </div>
+    </>;
+  }
   const s = await getDashboardStats();
   const stats = [
     { label: "Tổng sản phẩm", value: s.totalProducts, icon: Package, href: "/admin/products" },

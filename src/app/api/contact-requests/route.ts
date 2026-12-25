@@ -3,6 +3,7 @@ import { contactRequestInputSchema } from "@/features/contact-requests/schema";
 import { createContactRequest } from "@/features/contact-requests/service";
 import { jsonError, serverError, zodFieldErrors } from "@/lib/api";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
+import { recordAuditLog, requestAuditMetadata } from "@/features/audit-logs/service";
 
 const MAX_BODY_BYTES = 10_000;
 
@@ -32,6 +33,17 @@ export async function POST(req: NextRequest) {
 
   try {
     await createContactRequest(parsed.data);
+    await recordAuditLog({
+      actorType: "CUSTOMER",
+      actorName: parsed.data.customerName,
+      actorEmail: parsed.data.email,
+      action: "Khách gửi yêu cầu liên hệ",
+      method: "POST",
+      path: "/api/contact-requests",
+      status: 201,
+      success: true,
+      ...requestAuditMetadata(req),
+    });
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (err) {
     return serverError("POST /api/contact-requests", err);

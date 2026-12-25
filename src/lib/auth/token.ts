@@ -4,7 +4,8 @@ export interface SessionPayload {
   sub: string;
   email: string;
   fullName: string;
-  role: "ADMIN";
+  role: "ADMIN" | "EMPLOYEE";
+  permissions: { canCreateInvoice: boolean; canAddProduct: boolean };
 }
 
 const DEV_FALLBACK_SECRET = "dev-only-insecure-secret-change-me-please-0123456789";
@@ -22,7 +23,7 @@ function secretKey(): Uint8Array {
 export const SESSION_COOKIE = process.env.NODE_ENV === "production" ? "__Host-fs_session" : "fs_session";
 
 export async function signSession(payload: SessionPayload, ttlSeconds: number): Promise<string> {
-  return new SignJWT({ email: payload.email, fullName: payload.fullName, role: payload.role })
+  return new SignJWT({ email: payload.email, fullName: payload.fullName, role: payload.role, permissions: payload.permissions })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)
     .setIssuedAt()
@@ -34,8 +35,18 @@ export async function verifySession(token: string | undefined): Promise<SessionP
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secretKey(), { algorithms: ["HS256"] });
-    if (payload.role !== "ADMIN" || typeof payload.sub !== "string") return null;
-    return { sub: payload.sub, email: String(payload.email), fullName: String(payload.fullName), role: "ADMIN" };
+    if ((payload.role !== "ADMIN" && payload.role !== "EMPLOYEE") || typeof payload.sub !== "string") return null;
+    const permissions = payload.permissions && typeof payload.permissions === "object" ? payload.permissions as Record<string, unknown> : {};
+    return {
+      sub: payload.sub,
+      email: String(payload.email),
+      fullName: String(payload.fullName),
+      role: payload.role,
+      permissions: {
+        canCreateInvoice: payload.role === "ADMIN" || permissions.canCreateInvoice === true,
+        canAddProduct: payload.role === "ADMIN" || permissions.canAddProduct === true,
+      },
+    };
   } catch {
     return null;
   }

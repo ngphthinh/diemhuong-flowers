@@ -15,6 +15,8 @@ import {
   Package,
   Receipt,
   Settings,
+  UserRoundCog,
+  ListChecks,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -29,13 +31,15 @@ const NAV = [
   { href: "/admin/categories", label: "Danh mục", icon: FolderTree },
   { href: "/admin/contacts", label: "Yêu cầu liên hệ", icon: Inbox },
   { href: "/admin/settings", label: "Cấu hình cửa hàng", icon: Settings },
+  { href: "/admin/staff", label: "Nhân viên", icon: UserRoundCog },
+  { href: "/admin/audit-logs", label: "Nhật ký thao tác", icon: ListChecks },
 ];
 
 export function AdminFrame({
   user,
   children,
 }: {
-  user: { fullName: string; email: string };
+  user: { fullName: string; email: string; role: "ADMIN" | "EMPLOYEE"; permissions: { canCreateInvoice: boolean; canAddProduct: boolean } };
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -55,9 +59,14 @@ export function AdminFrame({
     router.refresh();
   }
 
+  const navItems = user.role === "ADMIN" ? NAV : [
+    { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+    ...(user.permissions.canCreateInvoice ? [{ href: "/admin/invoices", label: "Hóa đơn", icon: Receipt }] : []),
+    ...(user.permissions.canAddProduct ? [{ href: "/admin/products/create", label: "Thêm sản phẩm", icon: Package }] : []),
+  ];
   const nav = (
     <nav aria-label="Điều hướng quản trị" className="flex-1 space-y-1 p-3">
-      {NAV.map(({ href, label, icon: Icon, exact }) => {
+      {navItems.map(({ href, label, icon: Icon, exact }) => {
         const active = exact ? pathname === href : pathname.startsWith(href);
         return (
           <Link

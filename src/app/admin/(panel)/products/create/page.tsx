@@ -6,6 +6,7 @@ import { ProductForm } from "@/components/admin/product-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminListCategories } from "@/features/categories/admin-service";
 import { adminListProducts } from "@/features/products/admin-service";
+import { requireAdminPage } from "@/lib/auth/guard";
 
 export const metadata: Metadata = { title: "Thêm sản phẩm" };
 
@@ -21,11 +22,13 @@ export default function CreateProductPage() {
 }
 
 async function Content() {
+  const session = await requireAdminPage("canAddProduct");
   await connection();
   const [categories, all] = await Promise.all([adminListCategories(), adminListProducts({ sort: "newest", page: 1, pageSize: 100 })]);
   const uniq = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b, "vi"));
   return (
     <ProductForm categories={categories.map((c) => ({ id: c.id, name: c.name, isActive: c.isActive }))}
-      flowerSuggestions={uniq(all.items.flatMap((p) => p.flowerType))} occasionSuggestions={uniq(all.items.flatMap((p) => p.occasion))} />
+      flowerSuggestions={uniq(all.items.flatMap((p) => p.flowerType))} occasionSuggestions={uniq(all.items.flatMap((p) => p.occasion))}
+      returnHref={session.role === "ADMIN" ? "/admin/products" : "/admin"} />
   );
 }
