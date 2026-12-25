@@ -42,6 +42,13 @@ export async function SiteFooter() {
                 Liên hệ đặt hoa
               </Link>
             </li>
+            <li>
+              <Link
+                className="inline-block py-1 hover:text-rose-dark"
+                href="/chinh-sach-bao-mat">
+                Chính sách bảo mật
+              </Link>
+            </li>
           </ul>
         </nav>
         <div>
