@@ -29,7 +29,7 @@ const toDTO = (s: IStoreSettings): AdminSettingsDTO => ({
 
 /** Chưa cấu hình: trả mặc định để form admin vẫn mở được. */
 const EMPTY: AdminSettingsDTO = {
-  storeName: "Anniversary Flower Shop",
+  storeName: "Diễm Hương Flowers Shop",
   logo: "",
   phone: "",
   email: "",

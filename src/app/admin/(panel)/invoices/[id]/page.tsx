@@ -8,6 +8,7 @@ import { PrintButton } from "@/components/admin/print-button";
 import { PageHeader, formatDateTime } from "@/components/admin/ui";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 import { adminGetInvoice } from "@/features/invoices/admin-service";
 import {
   PAYMENT_METHOD_LABEL,
@@ -78,6 +79,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <div className="text-right">
             <p className="text-xl font-semibold">HÓA ĐƠN</p>
             <p className="text-sm font-medium">{inv.code}</p>
+            {inv.isShort && <Badge variant="muted" className="mt-1">Hóa đơn ngắn gọn</Badge>}
             <p className="text-sm text-muted-foreground">
               {formatDateTime(inv.createdAt)}
             </p>
@@ -114,8 +116,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {inv.items.map((i) => (
-              <tr key={i.productId}>
+            {inv.items.map((i, index) => (
+              <tr key={i.productId ?? `${i.code}-${index}`}>
                 <td className="py-2.5 pr-2">
                   <span className="font-medium">{i.name}</span>
                   <span className="block text-xs text-muted-foreground">

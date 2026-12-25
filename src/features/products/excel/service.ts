@@ -2,11 +2,12 @@ import "server-only";
 import { connectDB } from "@/lib/db/mongoose";
 import { Category } from "@/features/categories/model";
 import { ConflictError } from "@/lib/errors";
+import { storeImage, UploadError } from "@/lib/uploads";
 import { adminCreateProduct, adminGetProduct, adminListAllProducts, adminListProducts, adminUpdateProduct } from "../admin-service";
 import type { AdminProductDTO } from "../admin-types";
 import type { AdminProductQuery } from "../schema";
 import { buildErrorReportWorkbook, buildExportWorkbook, buildTemplateWorkbook } from "./build";
-import { analyzeWorkbookBuffer, type Analysis, type ImportContext } from "./parse";
+import { analyzeWorkbookBuffer, EMBEDDED_IMAGE_MARKER, type Analysis, type ImportContext } from "./parse";
 import { EXPORT_MAX_ROWS, type ImportCommitResult, type ImportPreview } from "./types";
 
 /*
@@ -56,7 +57,13 @@ export async function commitProductImport(buf: Buffer, fileName: string): Promis
   // Ghi theo đúng thứ tự dòng trong file -> mã sản phẩm tăng dần theo thứ tự dòng.
   for (const r of a.ready) {
     try {
-      const input = { ...r.input, salePrice: r.input.salePrice ?? undefined };
+      const embedded = a.embeddedImagesByRow.get(r.row) ?? [];
+      const uploaded = await Promise.all(embedded.map((image) =>
+        storeImage(new File([new Uint8Array(image.bytes)], image.name)),
+      ));
+      let uploadedIndex = 0;
+      const images = r.input.images.map((image) => image === EMBEDDED_IMAGE_MARKER ? uploaded[uploadedIndex++] : image);
+      const input = { ...r.input, images, salePrice: r.input.salePrice ?? undefined };
       if (r.action === "create") {
         await adminCreateProduct(input);
         result.created++;
@@ -67,6 +74,7 @@ export async function commitProductImport(buf: Buffer, fileName: string): Promis
       }
     } catch (e) {
       if (e instanceof ConflictError) result.failed.push({ row: r.row, message: e.message });
+      else if (e instanceof UploadError) result.failed.push({ row: r.row, message: e.message });
       else throw e;
     }
   }

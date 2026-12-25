@@ -101,6 +101,7 @@ async function List({ searchParams }: { searchParams: SP }) {
                       className="text-rose-dark hover:underline">
                       {inv.code}
                     </Link>
+                    {inv.isShort && <Badge variant="muted" className="ml-2 whitespace-nowrap">Hóa đơn ngắn gọn</Badge>}
                   </td>
                   <td className="px-4 py-3">
                     {inv.customerName}

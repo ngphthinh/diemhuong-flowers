@@ -8,6 +8,7 @@ import type { AdminInvoiceDTO, AdminInvoiceList } from "./admin-types";
 import { Invoice, type IInvoice } from "./model";
 import { generateInvoiceCode } from "./repository";
 import type { AdminInvoiceQuery, InvoiceInput } from "./schema";
+import type { RevenueReportQuery } from "./revenue-schema";
 
 function toDTO(d: IInvoice): AdminInvoiceDTO {
   return {
@@ -18,7 +19,7 @@ function toDTO(d: IInvoice): AdminInvoiceDTO {
     customerAddress: d.customerAddress ?? undefined,
     note: d.note ?? undefined,
     items: d.items.map((i) => ({
-      productId: String(i.productId),
+      productId: i.productId ? String(i.productId) : undefined,
       code: i.code,
       name: i.name,
       image: i.image ?? undefined,
@@ -26,6 +27,7 @@ function toDTO(d: IInvoice): AdminInvoiceDTO {
       quantity: i.quantity,
       lineTotal: i.lineTotal,
     })),
+    isShort: d.isShort ?? false,
     subtotal: d.subtotal,
     discount: d.discount,
     total: d.total,
@@ -43,11 +45,20 @@ export async function adminCreateInvoice(
 ): Promise<AdminInvoiceDTO> {
   await connectDB();
 
-  const ids = [...new Set(input.items.map((i) => i.productId))];
+  const ids = [...new Set(input.items.flatMap((i) => i.productId ? [i.productId] : []))];
   const products = await Product.find({ _id: { $in: ids } }).lean();
   const byId = new Map(products.map((p) => [String(p._id), p]));
 
   const items = input.items.map((line) => {
+    if (!line.productId) {
+      return {
+        code: "SP-TN",
+        name: line.name!,
+        unitPrice: line.unitPrice!,
+        quantity: line.quantity,
+        lineTotal: line.unitPrice! * line.quantity,
+      };
+    }
     const p = byId.get(line.productId);
     if (!p)
       throw new ConflictError(
@@ -80,6 +91,7 @@ export async function adminCreateInvoice(
     customerAddress: input.customerAddress,
     note: input.note,
     items,
+    isShort: input.items.some((line) => !line.productId),
     subtotal,
     discount: input.discount,
     total: subtotal - input.discount,
@@ -140,4 +152,27 @@ export async function adminGetInvoice(
   await connectDB();
   const doc = await Invoice.findById(id).lean();
   return doc ? toDTO(doc as IInvoice) : null;
+}
+
+export async function adminGetRevenueReport(query: RevenueReportQuery) {
+  await connectDB();
+  const startMonth = query.type === "month" ? query.period - 1 : (query.period - 1) * 3;
+  const monthCount = query.type === "month" ? 1 : 3;
+  const offset = 7 * 60 * 60 * 1000;
+  const start = new Date(Date.UTC(query.year, startMonth, 1) - offset);
+  const end = new Date(Date.UTC(query.year, startMonth + monthCount, 1) - offset);
+  const docs = await Invoice.find({ createdAt: { $gte: start, $lt: end } })
+    .sort({ createdAt: -1, _id: -1 })
+    .lean();
+  const invoices = docs.map((d) => toDTO(d as IInvoice));
+  return {
+    type: query.type,
+    year: query.year,
+    period: query.period,
+    label: query.type === "month" ? `Tháng ${query.period}/${query.year}` : `Quý ${query.period}/${query.year}`,
+    invoiceCount: invoices.length,
+    paidRevenue: invoices.filter((i) => i.paymentStatus === "PAID").reduce((sum, i) => sum + i.total, 0),
+    unpaidTotal: invoices.filter((i) => i.paymentStatus === "UNPAID").reduce((sum, i) => sum + i.total, 0),
+    invoices,
+  };
 }

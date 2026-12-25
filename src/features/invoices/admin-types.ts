@@ -1,7 +1,7 @@
 import type { PaymentMethod, PaymentStatus } from "./constants";
 
 export interface AdminInvoiceItemDTO {
-  productId: string;
+  productId?: string;
   code: string;
   name: string;
   image?: string;
@@ -18,6 +18,7 @@ export interface AdminInvoiceDTO {
   customerAddress?: string;
   note?: string;
   items: AdminInvoiceItemDTO[];
+  isShort: boolean;
   subtotal: number;
   discount: number;
   total: number;
@@ -33,4 +34,15 @@ export interface AdminInvoiceList {
   page: number;
   pageSize: number;
   totalPages: number;
+}
+
+export interface RevenueReport {
+  type: "month" | "quarter";
+  year: number;
+  period: number;
+  label: string;
+  invoiceCount: number;
+  paidRevenue: number;
+  unpaidTotal: number;
+  invoices: AdminInvoiceDTO[];
 }

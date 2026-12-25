@@ -1,4 +1,4 @@
-import { Mail, MapPin, MessageCircle, Phone, Send, Users } from "lucide-react";
+import { MapPin, MessageCircle, Phone, Send, Users } from "lucide-react";
 import type { StoreSettingsDTO } from "@/features/store-settings/service";
 
 export interface ContactItem {
@@ -18,7 +18,6 @@ export function buildContactItems(s: StoreSettingsDTO): ContactItem[] {
   if (s.zaloUrl) items.push({ key: "zalo", label: "Zalo", value: "Nhắn tin Zalo", href: s.zaloUrl, external: true, icon: <MessageCircle className={icon} aria-hidden /> });
   if (s.messengerUrl) items.push({ key: "messenger", label: "Messenger", value: "Nhắn tin Messenger", href: s.messengerUrl, external: true, icon: <Send className={icon} aria-hidden /> });
   if (s.facebookUrl) items.push({ key: "facebook", label: "Facebook", value: "Fanpage cửa hàng", href: s.facebookUrl, external: true, icon: <Users className={icon} aria-hidden /> });
-  if (s.email) items.push({ key: "email", label: "Email", value: s.email, href: `mailto:${s.email}`, icon: <Mail className={icon} aria-hidden /> });
   if (s.address) items.push({ key: "address", label: "Địa chỉ", value: s.address, icon: <MapPin className={icon} aria-hidden /> });
   return items;
 }

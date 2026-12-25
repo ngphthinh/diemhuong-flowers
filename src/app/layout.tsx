@@ -18,6 +18,7 @@ const body = Be_Vietnam_Pro({
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
+  icons: { icon: "/logo.png", shortcut: "/logo.png", apple: "/logo.png" },
   alternates: { canonical: "./" },
   verification: {
     // Dán mã trong thẻ <meta name="google-site-verification" content="..."> do Google Search Console cấp

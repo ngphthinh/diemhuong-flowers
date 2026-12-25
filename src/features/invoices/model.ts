@@ -7,7 +7,7 @@ import {
 } from "./constants";
 
 export interface IInvoiceItem {
-  productId: Types.ObjectId;
+  productId?: Types.ObjectId;
   /** Snapshot tại thời điểm lập hóa đơn — sửa/xóa sản phẩm sau này không làm đổi hóa đơn cũ. */
   code: string;
   name: string;
@@ -25,6 +25,7 @@ export interface IInvoice {
   customerAddress?: string;
   note?: string;
   items: IInvoiceItem[];
+  isShort: boolean;
   subtotal: number;
   discount: number;
   total: number;
@@ -37,7 +38,7 @@ export interface IInvoice {
 
 const InvoiceItemSchema = new Schema<IInvoiceItem>(
   {
-    productId: { type: Schema.Types.ObjectId, ref: "Product", required: true },
+    productId: { type: Schema.Types.ObjectId, ref: "Product" },
     code: { type: String, required: true },
     name: { type: String, required: true },
     image: { type: String },
@@ -66,6 +67,7 @@ const InvoiceSchema = new Schema<IInvoice>(
       required: true,
       validate: (v: unknown[]) => v.length > 0,
     },
+    isShort: { type: Boolean, default: false },
     subtotal: { type: Number, required: true, min: 0 },
     discount: { type: Number, required: true, min: 0, default: 0 },
     total: { type: Number, required: true, min: 0 },

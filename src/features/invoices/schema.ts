@@ -10,7 +10,8 @@ const optionalText = (max: number) =>
     .transform((v) => (v ? v : undefined));
 
 export const invoiceItemInputSchema = z.object({
-  productId: z.string().regex(/^[a-f\d]{24}$/i, "Sản phẩm không hợp lệ"),
+  productId: z.string().regex(/^[a-f\d]{24}$/i, "Sản phẩm không hợp lệ").optional(),
+  name: z.string().trim().min(1).max(120).optional(),
   quantity: z.coerce
     .number({ error: "Số lượng không hợp lệ" })
     .int("Số lượng phải là số nguyên")
@@ -22,6 +23,9 @@ export const invoiceItemInputSchema = z.object({
     .int("Đơn giá phải là số nguyên")
     .min(0, "Đơn giá không được âm")
     .optional(),
+}).refine((line) => !!line.productId || (!!line.name && line.unitPrice !== undefined), {
+  path: ["name"],
+  message: "Sản phẩm ngoài danh sách cần tên và đơn giá",
 });
 
 export const invoiceInputSchema = z.object({
@@ -56,3 +60,13 @@ export const adminInvoiceQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).default(15),
 });
 export type AdminInvoiceQuery = z.infer<typeof adminInvoiceQuerySchema>;
+
+export const revenueReportQuerySchema = z.object({
+  type: z.enum(["month", "quarter"]).default("month"),
+  year: z.coerce.number().int().min(2000).max(2100),
+  period: z.coerce.number().int().min(1).max(12),
+}).refine((q) => q.type !== "quarter" || q.period <= 4, {
+  path: ["period"],
+  message: "Quý phải nằm trong khoảng 1 đến 4",
+});
+export type RevenueReportQuery = z.infer<typeof revenueReportQuerySchema>;

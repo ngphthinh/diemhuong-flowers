@@ -49,13 +49,13 @@ export function Brand({
     <Link
       href="/"
       className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      {settings.logo ? (
+      {settings.logo || true ? (
         <Image
-          src={settings.logo}
-          alt=""
-          width={36}
-          height={36}
-          className="size-9 rounded-full object-cover"
+          src="/logo.png"
+          alt={settings.storeName}
+          width={48}
+          height={48}
+          className="size-10 rounded-full object-cover"
         />
       ) : (
         <span className="flex size-9 items-center justify-center rounded-full bg-rose-soft text-rose-dark">

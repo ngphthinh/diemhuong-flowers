@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   ExternalLink,
+  ChartNoAxesCombined,
   FolderTree,
   Inbox,
   LayoutDashboard,
@@ -23,6 +24,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/invoices", label: "Hóa đơn", icon: Receipt },
+  { href: "/admin/reports/revenue", label: "Báo cáo doanh thu", icon: ChartNoAxesCombined },
   { href: "/admin/products", label: "Sản phẩm", icon: Package },
   { href: "/admin/categories", label: "Danh mục", icon: FolderTree },
   { href: "/admin/contacts", label: "Yêu cầu liên hệ", icon: Inbox },

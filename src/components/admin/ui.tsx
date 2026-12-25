@@ -40,7 +40,7 @@ export const CONTACT_STATUS_LABEL: Record<ContactStatus, string> = {
 
 export function ContactStatusBadge({ status }: { status: ContactStatus }) {
   const variant = status === "PENDING" ? "solid" : status === "CONTACTED" ? "rose" : "sage";
-  return <Badge variant={variant}>{CONTACT_STATUS_LABEL[status]}</Badge>;
+  return <Badge variant={variant} className="whitespace-nowrap">{CONTACT_STATUS_LABEL[status]}</Badge>;
 }
 
 export function formatDateTime(iso: string): string {

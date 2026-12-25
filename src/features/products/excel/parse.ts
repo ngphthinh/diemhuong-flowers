@@ -7,6 +7,7 @@ import { foldVi } from "@/lib/utils";
 import { productInputSchema, type ProductInput } from "../schema";
 import { COLUMNS, COLUMN_BY_KEY, headerToKey, type ColumnKey } from "./columns";
 import { IMPORT_MAX_ROWS, type ImportIssue, type ImportPreview, type ImportRowPreview } from "./types";
+import { extractEmbeddedImages, type EmbeddedWorkbookImage } from "./embedded-images";
 
 export class ImportFileError extends Error {
   constructor(message: string) {
@@ -61,7 +62,10 @@ export interface Analysis {
   preview: ImportPreview;
   rows: AnalyzedRow[];
   ready: ReadyRow[];
+  embeddedImagesByRow: Map<number, EmbeddedWorkbookImage[]>;
 }
+
+export const EMBEDDED_IMAGE_MARKER = "https://embedded-image.invalid/upload-at-import";
 
 // ---------- chuyển đổi ô ----------
 
@@ -187,10 +191,18 @@ const ZOD_PATH_TO_COLUMN: Record<string, ColumnKey> = {
   isFeatured: "isFeatured", isActive: "isActive",
 };
 
-export function analyzeSheet(sheet: ParsedSheet, ctx: ImportContext, fileName = ""): Analysis {
+export function analyzeSheet(sheet: ParsedSheet, ctx: ImportContext, fileName = "", embeddedImages: EmbeddedWorkbookImage[] = []): Analysis {
   const { index: headerIndex, map: colMap } = findHeader(sheet.rows);
 
   const present = new Set(colMap.values());
+  const imageColumn = [...colMap].find(([, key]) => key === "images")?.[0];
+  const embeddedImagesByRow = new Map<number, EmbeddedWorkbookImage[]>();
+  if (imageColumn !== undefined) {
+    for (const image of embeddedImages) {
+      if (image.column !== imageColumn + 1) continue;
+      embeddedImagesByRow.set(image.row, [...(embeddedImagesByRow.get(image.row) ?? []), image]);
+    }
+  }
   const missing = COLUMNS.filter((c) => c.required && !present.has(c.key)).map((c) => `“${c.label}”`);
   if (missing.length) throw new ImportFileError(`File thiếu cột bắt buộc: ${missing.join(", ")}. Hãy dùng đúng file Excel mẫu.`);
 
@@ -273,7 +285,7 @@ export function analyzeSheet(sheet: ParsedSheet, ctx: ImportContext, fileName = 
       description: text("description"),
       price: typeof price === "number" ? price : undefined,
       salePrice: typeof salePrice === "number" ? salePrice : undefined,
-      images: splitImages(text("images")),
+      images: [...splitImages(text("images")), ...Array.from({ length: embeddedImagesByRow.get(row)?.length ?? 0 }, () => EMBEDDED_IMAGE_MARKER)],
       categoryId: category?.id ?? "",
       flowerType: splitList(text("flowerType")),
       occasion: splitList(text("occasion")),
@@ -340,6 +352,7 @@ export function analyzeSheet(sheet: ParsedSheet, ctx: ImportContext, fileName = 
   return {
     rows,
     ready,
+    embeddedImagesByRow,
     preview: {
       fileName,
       sheetName: sheet.name,
@@ -365,5 +378,7 @@ export function analyzeWorkbookBuffer(buf: Buffer, ctx: ImportContext, fileName 
     if (e instanceof XlsxError) throw new ImportFileError(e.message);
     throw e;
   }
-  return analyzeSheet(pickSheet(sheets), ctx, fileName);
+  const sheet = pickSheet(sheets);
+  const embeddedImages = extractEmbeddedImages(buf, sheet.name);
+  return analyzeSheet(sheet, ctx, fileName, embeddedImages);
 }

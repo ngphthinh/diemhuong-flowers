@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef, type RowSelectionState } from "@tanstack/react-table";
-import { Download, Eye, Pencil, Trash2, X } from "lucide-react";
+import { Download, Eye, Pencil, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { ExportDialog } from "@/components/admin/export-dialog";
 import { SearchInput } from "@/components/admin/search-input";
@@ -30,6 +30,7 @@ export function ProductsTable({ items, total, categories }: Props) {
   const [selection, setSelection] = useState<RowSelectionState>({});
   const [toDelete, setToDelete] = useState<AdminProductDTO | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [featuring, setFeaturing] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
 
   const columns: ColumnDef<AdminProductDTO>[] = [
@@ -122,6 +123,17 @@ export function ProductsTable({ items, total, categories }: Props) {
     router.refresh();
   }
 
+  async function markSelectedFeatured() {
+    if (selectedCount === 0 || featuring) return;
+    setFeaturing(true);
+    const r = await apiRequest<{ count: number }>("/api/admin/products/featured", "PATCH", { ids: selectedIds });
+    setFeaturing(false);
+    if (!r.ok) return void toast.error(r.error ?? "Không cập nhật được sản phẩm nổi bật");
+    toast.success(`Đã đánh dấu ${r.data?.count ?? selectedCount} sản phẩm nổi bật`);
+    setSelection({});
+    router.refresh();
+  }
+
   return (
     <div>
       <div className="mb-4 grid gap-3 rounded-2xl border border-border bg-white p-4 sm:grid-cols-2 lg:grid-cols-6">
@@ -152,9 +164,14 @@ export function ProductsTable({ items, total, categories }: Props) {
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
         <p className="text-muted-foreground" aria-live="polite">{total} sản phẩm{selectedCount > 0 && ` · đã chọn ${selectedCount}`}</p>
-        <Button variant="outline" size="sm" onClick={() => setExportOpen(true)}>
-          <Download /> Export Excel{selectedCount > 0 ? ` (${selectedCount})` : ""}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {selectedCount > 0 && <Button variant="outline" size="sm" onClick={markSelectedFeatured} disabled={featuring}>
+            <Star /> {featuring ? "Đang cập nhật..." : `Đánh dấu nổi bật (${selectedCount})`}
+          </Button>}
+          <Button variant="outline" size="sm" onClick={() => setExportOpen(true)}>
+            <Download /> Export Excel{selectedCount > 0 ? ` (${selectedCount})` : ""}
+          </Button>
+        </div>
       </div>
 
       <div className={`overflow-x-auto rounded-2xl border border-border bg-white transition-opacity ${f.pending ? "opacity-60" : ""}`}>

@@ -31,7 +31,8 @@ import { apiRequest } from "@/lib/client-api";
 import { formatVND } from "@/lib/format";
 
 interface Line {
-  productId: string;
+  key: string;
+  productId?: string;
   code: string;
   name: string;
   image?: string;
@@ -231,9 +232,11 @@ export function InvoiceForm() {
   const [discount, setDiscount] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [manualName, setManualName] = useState("");
+  const [manualPrice, setManualPrice] = useState(0);
 
   const pickedIds = useMemo(
-    () => new Set(lines.map((l) => l.productId)),
+    () => new Set(lines.flatMap((l) => l.productId ? [l.productId] : [])),
     [lines],
   );
   const subtotal = lines.reduce((s, l) => s + l.unitPrice * l.quantity, 0);
@@ -252,6 +255,7 @@ export function InvoiceForm() {
       return [
         ...prev,
         {
+          key: p.id,
           productId: p.id,
           code: p.code,
           name: p.name,
@@ -263,12 +267,28 @@ export function InvoiceForm() {
       ];
     });
   }
-  const patchLine = (id: string, patch: Partial<Line>) =>
+  const patchLine = (key: string, patch: Partial<Line>) =>
     setLines((prev) =>
-      prev.map((l) => (l.productId === id ? { ...l, ...patch } : l)),
+      prev.map((l) => (l.key === key ? { ...l, ...patch } : l)),
     );
-  const removeLine = (id: string) =>
-    setLines((prev) => prev.filter((l) => l.productId !== id));
+  const removeLine = (key: string) =>
+    setLines((prev) => prev.filter((l) => l.key !== key));
+
+  function addManualLine() {
+    const name = manualName.trim();
+    if (!name) return setErrors((e) => ({ ...e, items: "Vui lòng nhập tên sản phẩm" }));
+    setLines((prev) => [...prev, {
+      key: `manual-${crypto.randomUUID()}`,
+      code: "SP-TN",
+      name,
+      listPrice: manualPrice,
+      unitPrice: manualPrice,
+      quantity: 1,
+    }]);
+    setManualName("");
+    setManualPrice(0);
+    setErrors((e) => ({ ...e, items: "" }));
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -295,9 +315,9 @@ export function InvoiceForm() {
       discount,
       // Chỉ gửi đơn giá khi admin đã đổi; còn lại để server lấy giá hiện hành từ DB
       items: lines.map((l) => ({
-        productId: l.productId,
+        ...(l.productId ? { productId: l.productId } : { name: l.name, unitPrice: l.unitPrice }),
         quantity: l.quantity,
-        ...(l.unitPrice !== l.listPrice ? { unitPrice: l.unitPrice } : {}),
+        ...(l.productId && l.unitPrice !== l.listPrice ? { unitPrice: l.unitPrice } : {}),
       })),
     });
     if (!r.ok || !r.data) {
@@ -324,6 +344,14 @@ export function InvoiceForm() {
         <Card>
           <h2 className="mb-3 font-serif text-lg font-semibold">Sản phẩm</h2>
           <ProductPicker onPick={addProduct} pickedIds={pickedIds} />
+          <div className="mt-3 rounded-xl border border-dashed border-rose/40 p-3">
+            <p className="mb-2 text-sm text-muted-foreground">Sản phẩm không có trong danh sách?</p>
+            <div className="grid gap-2 sm:grid-cols-[1fr_10rem_auto]">
+              <Input aria-label="Tên sản phẩm ngoài danh sách" placeholder="Tên sản phẩm" maxLength={120} value={manualName} onChange={(e) => setManualName(e.target.value)} />
+              <NumInput aria-label="Đơn giá sản phẩm ngoài danh sách" value={manualPrice} onChange={setManualPrice} />
+              <Button type="button" variant="outline" onClick={addManualLine}><Plus /> Thêm sản phẩm</Button>
+            </div>
+          </div>
           <FieldError message={errors.items} />
 
           {lines.length === 0 ? (
@@ -334,12 +362,12 @@ export function InvoiceForm() {
             <ul className="mt-4 divide-y divide-border">
               {lines.map((l) => (
                 <li
-                  key={l.productId}
+                  key={l.key}
                   className="flex flex-wrap items-center gap-3 py-3">
                   <Thumb src={l.image} alt="" />
                   <div className="min-w-40 flex-1">
                     <p className="text-sm font-medium">{l.name}</p>
-                    <p className="text-xs text-muted-foreground">{l.code}</p>
+                    <p className="text-xs text-muted-foreground">{l.productId ? l.code : "Sản phẩm tự nhập · hóa đơn ngắn gọn"}</p>
                     {l.unitPrice !== l.listPrice && (
                       <p className="text-xs text-muted-foreground">
                         Giá gốc: {formatVND(l.listPrice)}
@@ -350,7 +378,7 @@ export function InvoiceForm() {
                     <NumInput
                       aria-label={`Đơn giá ${l.name}`}
                       value={l.unitPrice}
-                      onChange={(n) => patchLine(l.productId, { unitPrice: n })}
+                      onChange={(n) => patchLine(l.key, { unitPrice: n })}
                       className="h-10 text-right"
                     />
                   </div>
@@ -362,7 +390,7 @@ export function InvoiceForm() {
                       aria-label="Giảm số lượng"
                       disabled={l.quantity <= 1}
                       onClick={() =>
-                        patchLine(l.productId, { quantity: l.quantity - 1 })
+                        patchLine(l.key, { quantity: l.quantity - 1 })
                       }>
                       <Minus />
                     </Button>
@@ -371,7 +399,7 @@ export function InvoiceForm() {
                       value={l.quantity}
                       className="h-10 w-14 px-2 text-center"
                       onChange={(n) =>
-                        patchLine(l.productId, {
+                        patchLine(l.key, {
                           quantity: Math.min(999, Math.max(1, n)),
                         })
                       }
@@ -383,7 +411,7 @@ export function InvoiceForm() {
                       aria-label="Tăng số lượng"
                       disabled={l.quantity >= 999}
                       onClick={() =>
-                        patchLine(l.productId, { quantity: l.quantity + 1 })
+                        patchLine(l.key, { quantity: l.quantity + 1 })
                       }>
                       <Plus />
                     </Button>
@@ -396,7 +424,7 @@ export function InvoiceForm() {
                     size="icon"
                     className="size-9 text-destructive"
                     aria-label={`Xóa ${l.name}`}
-                    onClick={() => removeLine(l.productId)}>
+                    onClick={() => removeLine(l.key)}>
                     <Trash2 />
                   </Button>
                 </li>

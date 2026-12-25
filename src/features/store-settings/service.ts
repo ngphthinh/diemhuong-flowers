@@ -14,7 +14,7 @@ export interface StoreSettingsDTO {
 
 /** Giá trị mặc định khi Admin chưa cấu hình (chỉ có tên thương hiệu, các kênh liên hệ để trống và sẽ được ẩn). */
 const DEFAULTS: StoreSettingsDTO = {
-  storeName: "Anniversary Flower Shop",
+  storeName: "Diễm Hương Flower Shop",
   logo: "",
   phone: "",
   email: "",

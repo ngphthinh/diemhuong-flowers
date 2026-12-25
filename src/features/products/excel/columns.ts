@@ -41,8 +41,8 @@ export const COLUMNS: ColumnDef[] = [
     help: "Có hoặc Không. Để trống = Không.", example: "Không" },
   { key: "isActive", header: "Hiển thị", label: "Hiển thị", required: false, aliases: ["hien thi", "active", "isactive", "trang thai"], width: 10,
     help: "Có = hiện ở trang khách, Không = ẩn. Để trống = Có.", example: "Có" },
-  { key: "images", header: "Ảnh (URL) *", label: "Ảnh", required: true, aliases: ["anh", "hinh anh", "images", "image", "anh url"], width: 46,
-    help: "1–10 đường dẫn https://… (mỗi ảnh một dòng trong ô, hoặc cách nhau bằng dấu phẩy/“|”). Ảnh đầu tiên là ảnh đại diện.", example: "https://res.cloudinary.com/demo/image/upload/hoa-1.jpg" },
+  { key: "images", header: "Ảnh *", label: "Ảnh", required: true, aliases: ["anh", "hinh anh", "images", "image", "anh url"], width: 46,
+    help: "Chèn/dán 1–10 ảnh vào cột này, mỗi ảnh nằm trên dòng sản phẩm tương ứng. Khi nhập, ứng dụng tự tải ảnh lên Cloudinary. Ảnh đầu tiên là ảnh đại diện.", example: "" },
 ];
 
 export const COLUMN_BY_KEY = Object.fromEntries(COLUMNS.map((c) => [c.key, c])) as Record<ColumnKey, ColumnDef>;

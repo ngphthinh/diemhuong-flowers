@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "db:indexes": "tsx scripts/sync-indexes.ts",
     "db:init": "tsx scripts/init-data.ts",
+    "seed:sample-invoices": "tsx scripts/seed-sample-invoices.ts",
     "seed:admin": "tsx scripts/seed-admin.ts",
     "seed:admin:reset": "tsx scripts/seed-admin.ts --reset-password",
     "verify:excel": "tsx --conditions=react-server scripts/verify-excel.ts"

@@ -158,3 +158,11 @@ export async function adminDeleteProduct(id: string): Promise<boolean> {
   await ContactRequest.updateMany({ productId: id }, { $unset: { productId: 1 } });
   return true;
 }
+
+export async function adminSetProductsFeatured(ids: string[]): Promise<number> {
+  await connectDB();
+  const validIds = [...new Set(ids.filter(isValidObjectId))];
+  if (validIds.length === 0) return 0;
+  const result = await Product.updateMany({ _id: { $in: validIds } }, { $set: { isFeatured: true } });
+  return result.matchedCount;
+}
